@@ -1,13 +1,13 @@
 /* Transporte remoto exclusivamente para la RPC pública de lectura. */
 const DEMO_ORIGIN='d2b1dce8-d697-40c5-a192-a934b514a301';
-const DEMO_URL='https://zukkwvzeiymdnffppdny.supabase.co';
-const DEMO_PUBLIC_KEY='sb_publishable_O0TBk2A9PO61kRBj5IBIIQ_62mOypL1';
+const DEMO_URL='https://mtxfbuxveyshvgzsbkkm.supabase.co';
+const DEMO_PUBLIC_KEY='sb_publishable_8jNVXxQxjuxZP3mMcyfYew_GiaLQRd1';
 const demoTables=['negocios','categorias','configuracion','productos','clientes','proveedores','ventas','detalle_ventas','movimientos','devoluciones','eventos','colores_calendario'];
 const demoRowKey=(t,r)=>t==='configuracion'?r.negocio_id:r.id;
 const demoEqual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function demoReference(){
  const response=await fetch(DEMO_URL+'/rest/v1/rpc/demo_obtener_datos',{method:'POST',headers:{apikey:DEMO_PUBLIC_KEY,'Content-Type':'application/json'},body:'{}',credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
- if(!response.ok)throw Error('Supabase: '+response.status);
+ if(!response.ok){const detail=await response.text();console.error('RPC demo_obtener_datos:',response.status,detail);throw Error('Supabase: '+response.status);}
  const p=await response.json();
  if(p.version_esquema!==1||!demoTables.every(t=>Array.isArray(p[t]))||p.negocios.length!==1||p.negocios[0].id!==DEMO_ORIGIN||p.negocios[0].tipo!=='principal')throw Error('Referencia inválida');
  for(const t of demoTables){const keys=new Set();for(const r of p[t]){const k=demoRowKey(t,r);if(!k||keys.has(k)||(t!=='negocios'&&r.negocio_id!==DEMO_ORIGIN))throw Error('Referencia fuera de alcance');keys.add(k);}}
