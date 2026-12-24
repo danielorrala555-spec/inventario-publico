@@ -193,11 +193,30 @@ async function subirFotoProducto(path, blob) {
  const {error}=await supabaseClient.storage.from(PRODUCT_PHOTO_BUCKET).upload(path,blob,{contentType:'image/jpeg',upsert:false});
  if(error) throw error;
 }
+// Las fotos locales tienen prioridad; las originales se firman con acceso anon.
+const demoPhotoCache = new Map();
 async function urlFotoProducto(negocio,path){
- if(!path)return null;
+ if(typeof path!=='string'||!path)return null;
  if(/^https:\/\//i.test(path))return path;
- if(!path.startsWith(negocio+'/')||!/^[-\da-f]+\/[-\da-f]+\.jpg$/i.test(path))return null;
- try{const {data,error}=await supabaseClient.storage.from(PRODUCT_PHOTO_BUCKET).createSignedUrl(path,3600);return error?null:(data.signedUrl||DEMO_URL+'/storage/v1/object/public/'+PRODUCT_PHOTO_BUCKET+'/'+path.split('/').map(encodeURIComponent).join('/'));}catch{return null;}
+ if(negocio!==DEMO_ORIGIN||!path.startsWith(negocio+'/')||!/^[-\da-f]+\/[-\da-f]+\.(jpg|jpeg|png|webp)$/i.test(path))return null;
+ const local=demoRead().photos?.[path];
+ if(local)return local;
+ const cached=demoPhotoCache.get(path);
+ if(cached&&cached.until>Date.now())return cached.promise;
+ const promise=(async()=>{
+  try{
+   const response=await fetch(DEMO_URL+'/storage/v1/object/sign/'+PRODUCT_PHOTO_BUCKET+'/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:DEMO_PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600}),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+   if(!response.ok)throw Error('Storage '+response.status);
+   const data=await response.json();
+   const signed=data.signedURL||data.signedUrl;
+   if(typeof signed!=='string')throw Error('Enlace firmado ausente');
+   const url=new URL(signed.startsWith('/object/')?'/storage/v1'+signed:signed,DEMO_URL);
+   if(url.origin!==DEMO_URL||!url.pathname.startsWith('/storage/v1/object/sign/'+PRODUCT_PHOTO_BUCKET+'/'))throw Error('Enlace fuera de alcance');
+   return url.href;
+  }catch(e){demoPhotoCache.delete(path);console.warn('Foto de referencia no disponible:',e.message);return null;}
+ })();
+ demoPhotoCache.set(path,{promise,until:Date.now()+3300000});
+ return promise;
 }
 
 // Clientes: lectura RLS y escritura RPC.
