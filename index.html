@@ -14,7 +14,7 @@
             <label for="business">Inventario</label>
             <select id="business">
                 <option value="0">Negocio principal</option>
-                <option value="1">Segundo negocio</option>
+                
             </select></div></div>
             <nav id="nav"></nav>
 <button id="logout" type="button" aria-label="Cerrar sesión" title="Cerrar sesión"><span aria-hidden="true">↪</span><span class="nav-label">Cerrar sesión</span></button>
@@ -24,7 +24,7 @@
                 <img id="businessLogo" class="header-logo" alt="Logotipo" hidden><small style="color:#946000;font-weight:bold">DEMO HÍBRIDO · </small><span id="businessName">Negocio principal</span>
                 <button id="sale" class="sale-primary"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h12l2-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg> Nueva venta</button>
             </header>
-            <div style="padding:8px 16px"><button type="button" onclick="demoReset()">Restablecer demostración</button> <small>Los cambios de prueba se guardan solo en este navegador.</small></div><section id="content"></section>
+            <div style="padding:8px 16px"><button type="button" onclick="demoReset()">Restablecer demostración</button> <small>Los cambios de prueba se guardan solo en este navegador.</small> <small id="demoSyncStatus" role="status"></small> <button type="button" onclick="demoRefresh()">Sincronizar</button></div><section id="content"></section>
             <div id="horizontalDock" hidden><input id="horizontalRange" type="range" min="0" max="0" value="0" aria-label="Desplazamiento horizontal de la tabla"></div>
             <button id="backTop" type="button" aria-label="Volver arriba" title="Volver arriba" hidden>↑</button>
         </main>

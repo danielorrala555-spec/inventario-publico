@@ -27,10 +27,13 @@
     }
     document.getElementById('authStatus').remove();
     document.getElementById('inventory').style.display = 'contents';
+    setInterval(demoRefresh, 30000);
+    document.addEventListener('visibilitychange',demoRefresh);
+    window.addEventListener('online',demoRefresh);
     supabaseClient.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') { document.body.style.visibility = 'hidden'; fail(); }
     });
   } catch (error) {
-    document.getElementById('authStatus').textContent = 'No se pudo verificar el acceso. Recarga la página o vuelve a iniciar sesión.';
+    document.getElementById('authStatus').textContent = 'No se pudo cargar la demostración desde Supabase. Recarga la página para reintentar.';
   }
 })();

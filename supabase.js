@@ -197,7 +197,7 @@ async function urlFotoProducto(negocio,path){
  if(!path)return null;
  if(/^https:\/\//i.test(path))return path;
  if(!path.startsWith(negocio+'/')||!/^[-\da-f]+\/[-\da-f]+\.jpg$/i.test(path))return null;
- try{const {data,error}=await supabaseClient.storage.from(PRODUCT_PHOTO_BUCKET).createSignedUrl(path,3600);return error?null:data.signedUrl;}catch{return null;}
+ try{const {data,error}=await supabaseClient.storage.from(PRODUCT_PHOTO_BUCKET).createSignedUrl(path,3600);return error?null:(data.signedUrl||DEMO_URL+'/storage/v1/object/public/'+PRODUCT_PHOTO_BUCKET+'/'+path.split('/').map(encodeURIComponent).join('/'));}catch{return null;}
 }
 
 // Clientes: lectura RLS y escritura RPC.
