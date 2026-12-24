@@ -1,0 +1,6 @@
+INVENTARIO — DEMOSTRACIÓN LOCAL
+Abrir mediante Live Server o python3 -m http.server 8000.
+Acceso de demostración como administrador, sin credenciales reales.
+Datos ficticios iniciales; cambios guardados en localStorage del origen web y perfil del navegador. Las pestañas del mismo perfil y origen comparten datos. No introducir datos personales reales. Borrar datos del sitio restablece la demostración. El almacenamiento tiene cuota limitada, especialmente para fotografías.
+No existe conexión a Supabase ni Emite. El lector de códigos puede cargar ZXing desde CDN. No se emiten facturas fiscales. La simulación local no reproduce las políticas RLS ni todas las garantías de la base de datos original. No sustituir el inventario de producción con esta copia.
+Pruebas realizadas: sintaxis JS y prueba de adaptador local de venta, stock, idempotencia y separación de negocios. Pruebas de interfaz, fotografías y demás módulos pendientes.
